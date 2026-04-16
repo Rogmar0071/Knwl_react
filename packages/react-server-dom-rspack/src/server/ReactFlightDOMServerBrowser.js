@@ -12,8 +12,11 @@ import type {
   ReactClientValue,
 } from 'react-server/src/ReactFlightServer';
 import type {Thenable} from 'shared/ReactTypes';
+import type {ModuleLoading} from 'react-client/src/ReactFlightClientConfig';
 import {
   type ClientManifest,
+  type OnClientReference,
+  wrapClientManifestProxy,
   setServerActionBoundArgsEncryption,
   encryptServerActionBoundArgs,
   decryptServerActionBoundArgs,
@@ -71,6 +74,7 @@ type Options = {
   signal?: AbortSignal,
   temporaryReferences?: TemporaryReferenceSet,
   onError?: (error: mixed) => void,
+  onClientReference?: OnClientReference,
 };
 
 function startReadingFromDebugChannelReadableStream(
@@ -116,6 +120,7 @@ function startReadingFromDebugChannelReadableStream(
 
 declare const __rspack_rsc_manifest__: {
   clientManifest: ClientManifest,
+  moduleLoading: ModuleLoading,
   serverManifest: ServerManifest,
 };
 
@@ -131,9 +136,14 @@ function renderToReadableStream(
     __DEV__ && options && options.debugChannel
       ? options.debugChannel.writable
       : undefined;
+  const clientManifest = wrapClientManifestProxy(
+    __rspack_rsc_manifest__.clientManifest,
+    __rspack_rsc_manifest__.moduleLoading,
+    options ? options.onClientReference : undefined,
+  );
   const request = createRequest(
     model,
-    __rspack_rsc_manifest__.clientManifest,
+    clientManifest,
     options ? options.onError : undefined,
     options ? options.identifierPrefix : undefined,
     options ? options.temporaryReferences : undefined,
@@ -218,7 +228,11 @@ function prerender(
     }
     const request = createPrerenderRequest(
       model,
-      __rspack_rsc_manifest__.clientManifest,
+      wrapClientManifestProxy(
+        __rspack_rsc_manifest__.clientManifest,
+        __rspack_rsc_manifest__.moduleLoading,
+        options ? options.onClientReference : undefined,
+      ),
       onAllReady,
       onFatalError,
       options ? options.onError : undefined,

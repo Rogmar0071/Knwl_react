@@ -13,8 +13,11 @@ import type {
 } from 'react-server/src/ReactFlightServer';
 import type {Destination} from 'react-server/src/ReactServerStreamConfigNode';
 import type {ServerManifest} from 'react-client/src/forks/ReactFlightClientConfig.dom-node-rspack';
+import type {ModuleLoading} from 'react-client/src/ReactFlightClientConfig';
 import {
   type ClientManifest,
+  type OnClientReference,
+  wrapClientManifestProxy,
   setServerActionBoundArgsEncryption,
   encryptServerActionBoundArgs,
   decryptServerActionBoundArgs,
@@ -159,6 +162,7 @@ type Options = {
   onError?: (error: mixed) => void,
   identifierPrefix?: string,
   temporaryReferences?: TemporaryReferenceSet,
+  onClientReference?: OnClientReference,
 };
 
 type PipeableStream = {
@@ -189,9 +193,14 @@ function renderToPipeableStream(
           ? createFakeWritableFromWebSocket((debugChannel: any))
           : undefined
       : undefined;
+  const clientManifest = wrapClientManifestProxy(
+    __rspack_rsc_manifest__.clientManifest,
+    __rspack_rsc_manifest__.moduleLoading,
+    options ? options.onClientReference : undefined,
+  );
   const request = createRequest(
     model,
-    __rspack_rsc_manifest__.clientManifest,
+    clientManifest,
     options ? options.onError : undefined,
     options ? options.identifierPrefix : undefined,
     options ? options.temporaryReferences : undefined,
@@ -333,6 +342,7 @@ function startReadingFromDebugChannelReadableStream(
 
 declare const __rspack_rsc_manifest__: {
   clientManifest: ClientManifest,
+  moduleLoading: ModuleLoading,
   serverManifest: ServerManifest,
 };
 
@@ -351,9 +361,14 @@ function renderToReadableStream(
     __DEV__ && options && options.debugChannel
       ? options.debugChannel.writable
       : undefined;
+  const clientManifest = wrapClientManifestProxy(
+    __rspack_rsc_manifest__.clientManifest,
+    __rspack_rsc_manifest__.moduleLoading,
+    options ? options.onClientReference : undefined,
+  );
   const request = createRequest(
     model,
-    __rspack_rsc_manifest__.clientManifest,
+    clientManifest,
     options ? options.onError : undefined,
     options ? options.identifierPrefix : undefined,
     options ? options.temporaryReferences : undefined,
@@ -438,6 +453,7 @@ type PrerenderOptions = {
   onError?: (error: mixed) => void,
   identifierPrefix?: string,
   temporaryReferences?: TemporaryReferenceSet,
+  onClientReference?: OnClientReference,
   signal?: AbortSignal,
 };
 
@@ -463,7 +479,11 @@ function prerenderToNodeStream(
 
     const request = createPrerenderRequest(
       model,
-      __rspack_rsc_manifest__.clientManifest,
+      wrapClientManifestProxy(
+        __rspack_rsc_manifest__.clientManifest,
+        __rspack_rsc_manifest__.moduleLoading,
+        options ? options.onClientReference : undefined,
+      ),
       onAllReady,
       onFatalError,
       options ? options.onError : undefined,
@@ -525,7 +545,11 @@ function prerender(
     }
     const request = createPrerenderRequest(
       model,
-      __rspack_rsc_manifest__.clientManifest,
+      wrapClientManifestProxy(
+        __rspack_rsc_manifest__.clientManifest,
+        __rspack_rsc_manifest__.moduleLoading,
+        options ? options.onClientReference : undefined,
+      ),
       onAllReady,
       onFatalError,
       options ? options.onError : undefined,

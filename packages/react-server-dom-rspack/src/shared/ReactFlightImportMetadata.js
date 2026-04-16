@@ -11,6 +11,7 @@ export type ImportManifestEntry = {
   id: string,
   // chunks is a double indexed array of chunkId / chunkFilename pairs
   chunks: Array<string>,
+  cssFiles?: Array<string>,
   name: string,
   async?: boolean,
 };
