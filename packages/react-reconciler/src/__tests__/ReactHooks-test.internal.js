@@ -858,6 +858,33 @@ describe('ReactHooks', () => {
     ]);
   });
 
+  // https://github.com/facebook/react/issues/16589
+  it('warns when useMemo is called with a non-function first argument', async () => {
+    const {useMemo} = React;
+    function App() {
+      // $FlowExpectedError[incompatible-call] Testing runtime behaviour.
+      useMemo({value: 1}, []);
+      return null;
+    }
+    App.displayName = 'App';
+
+    await expect(async () => {
+      await act(() => {
+        ReactTestRenderer.create(<App />, {unstable_isConcurrent: true});
+      });
+    }).rejects.toThrow('nextCreate is not a function');
+    // The warning fires twice because concurrent mode retries the render
+    // after the TypeError thrown when `nextCreate` is invoked.
+    assertConsoleErrorDev([
+      'Expected useMemo() first argument to be a function that returns a value. ' +
+        'Instead received: object.\n' +
+        '    in App (at **)',
+      'Expected useMemo() first argument to be a function that returns a value. ' +
+        'Instead received: object.\n' +
+        '    in App (at **)',
+    ]);
+  });
+
   // https://github.com/facebook/react/issues/14022
   it('works with ReactDOMServer calls inside a component', async () => {
     const {useState} = React;
