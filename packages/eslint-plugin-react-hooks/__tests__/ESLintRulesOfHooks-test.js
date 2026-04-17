@@ -46,6 +46,16 @@ const allTests = {
       `,
     },
     {
+      code: normalizeIndent`
+        // Valid because a single leading underscore is a private-naming
+        // convention; what follows still starts with an uppercase letter,
+        // so this is recognized as a component. See facebook/react#31722.
+        function _ComponentWithHook() {
+          useHook();
+        }
+      `,
+    },
+    {
       syntax: 'flow',
       code: normalizeIndent`
         // Component syntax
@@ -1113,6 +1123,17 @@ const allTests = {
         }
       `,
       errors: [functionError('useState', 'handleClick')],
+    },
+    {
+      code: normalizeIndent`
+        // Invalid because the underscore-prefix exemption still requires
+        // an uppercase letter afterwards (so lowercase-after-underscore
+        // names are not recognized as components).
+        function _notAComponent() {
+          useHook();
+        }
+      `,
+      errors: [functionError('useHook', '_notAComponent')],
     },
     {
       code: normalizeIndent`
