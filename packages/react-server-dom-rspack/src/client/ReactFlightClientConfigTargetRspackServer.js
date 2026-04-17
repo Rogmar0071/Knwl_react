@@ -19,7 +19,10 @@ export type ModuleLoading = null | {
   crossOrigin?: 'use-credentials' | '',
 };
 
-export type OnClientReference = (manifestEntry: ImportManifestEntry) => void;
+export type OnClientReference = (
+  manifestEntry: ImportManifestEntry,
+  moduleLoading: ModuleLoading,
+) => void;
 
 function withPrefix(moduleLoading: ModuleLoading, file: string): string {
   return moduleLoading !== null ? moduleLoading.prefix + file : file;
@@ -45,13 +48,14 @@ export function prepareDestinationWithChunks(
 export function preinitClientReferenceFiles(
   moduleLoading: ModuleLoading,
   manifestEntry: ImportManifestEntry,
+  nonce: ?string,
 ): void {
   if (moduleLoading !== null) {
     const chunks = manifestEntry.chunks;
     for (let i = 1; i < chunks.length; i += 2) {
       preinitScriptForSSR(
         moduleLoading.prefix + chunks[i],
-        undefined,
+        nonce,
         moduleLoading.crossOrigin,
       );
     }

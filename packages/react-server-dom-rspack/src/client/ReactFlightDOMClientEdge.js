@@ -94,6 +94,7 @@ function wrapServerConsumerModuleMap(
   serverConsumerModuleMap: ServerConsumerModuleMap,
   clientManifest: ClientManifest,
   moduleLoading: ModuleLoading,
+  nonce: ?string,
   onClientReference?: OnClientReference,
 ): ServerConsumerModuleMap {
   if (serverConsumerModuleMap === null) {
@@ -107,9 +108,9 @@ function wrapServerConsumerModuleMap(
         for (const resource in clientManifest) {
           const manifestEntry = clientManifest[resource];
           if (manifestEntry.id === clientModuleId) {
-            preinitClientReferenceFiles(moduleLoading, manifestEntry);
+            preinitClientReferenceFiles(moduleLoading, manifestEntry, nonce);
             if (onClientReference) {
-              onClientReference(manifestEntry);
+              onClientReference(manifestEntry, moduleLoading);
             }
             break;
           }
@@ -128,19 +129,21 @@ function createResponseFromOptions(options: Options) {
           callback: null,
         }
       : undefined;
+  const nonce = typeof options.nonce === 'string' ? options.nonce : undefined;
 
   return createResponse(
     wrapServerConsumerModuleMap(
       __rspack_rsc_manifest__.serverConsumerModuleMap,
       __rspack_rsc_manifest__.clientManifest,
       __rspack_rsc_manifest__.moduleLoading,
+      nonce,
       options.onClientReference,
     ),
     __rspack_rsc_manifest__.serverManifest,
     __rspack_rsc_manifest__.moduleLoading,
     noServerCall,
     options.encodeFormAction,
-    typeof options.nonce === 'string' ? options.nonce : undefined,
+    nonce,
     options && options.temporaryReferences
       ? options.temporaryReferences
       : undefined,

@@ -98,6 +98,7 @@ function wrapServerConsumerModuleMap(
   serverConsumerModuleMap: ServerConsumerModuleMap,
   clientManifest: ClientManifest,
   moduleLoading: ModuleLoading,
+  nonce: ?string,
   onClientReference?: OnClientReference,
 ): ServerConsumerModuleMap {
   if (serverConsumerModuleMap === null) {
@@ -111,9 +112,9 @@ function wrapServerConsumerModuleMap(
         for (const resource in clientManifest) {
           const manifestEntry = clientManifest[resource];
           if (manifestEntry.id === clientModuleId) {
-            preinitClientReferenceFiles(moduleLoading, manifestEntry);
+            preinitClientReferenceFiles(moduleLoading, manifestEntry, nonce);
             if (onClientReference) {
-              onClientReference(manifestEntry);
+              onClientReference(manifestEntry, moduleLoading);
             }
             break;
           }
@@ -132,19 +133,22 @@ function createFromNodeStream<T>(
     __DEV__ && options && options.debugChannel !== undefined
       ? {hasReadable: true, callback: null}
       : undefined;
+  const nonce =
+    options && typeof options.nonce === 'string' ? options.nonce : undefined;
 
   const response: Response = createResponse(
     wrapServerConsumerModuleMap(
       __rspack_rsc_manifest__.serverConsumerModuleMap,
       __rspack_rsc_manifest__.clientManifest,
       __rspack_rsc_manifest__.moduleLoading,
+      nonce,
       options ? options.onClientReference : undefined,
     ),
     __rspack_rsc_manifest__.serverManifest,
     __rspack_rsc_manifest__.moduleLoading,
     noServerCall,
     options ? options.encodeFormAction : undefined,
-    options && typeof options.nonce === 'string' ? options.nonce : undefined,
+    nonce,
     undefined, // TODO: If encodeReply is supported, this should support temporaryReferences
     __DEV__ && options && options.findSourceMapURL
       ? options.findSourceMapURL

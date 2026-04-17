@@ -17,7 +17,7 @@ import type {
   ClientReference,
   ServerReference,
 } from '../ReactFlightRspackReferences';
-import type {ServerManifest} from 'react-client/src/forks/ReactFlightClientConfig.dom-edge-rspack';
+import type {ServerManifest} from 'react-client/src/ReactFlightClientConfig';
 import type {ModuleLoading} from 'react-client/src/ReactFlightClientConfig';
 
 export type {ClientReference, ServerReference};
@@ -26,7 +26,10 @@ export type ClientManifest = {
   [id: string]: ClientReferenceManifestEntry,
 };
 
-export type OnClientReference = (manifestEntry: ImportManifestEntry) => void;
+export type OnClientReference = (
+  manifestEntry: ImportManifestEntry,
+  moduleLoading: ModuleLoading,
+) => void;
 
 export type ServerReferenceId = string;
 
@@ -119,7 +122,7 @@ export function wrapClientManifestProxy(
       const manifestEntry: void | ImportManifestEntry = (target: any)[prop];
       if (manifestEntry) {
         if (onClientReference) {
-          onClientReference(manifestEntry);
+          onClientReference(manifestEntry, moduleLoading);
         }
       }
       return manifestEntry;
