@@ -45,22 +45,10 @@ export function prepareDestinationWithChunks(
   }
 }
 
-export function preinitClientReferenceFiles(
+export function preinitDestinationWithCssFiles(
   moduleLoading: ModuleLoading,
   manifestEntry: ImportManifestEntry,
-  nonce: ?string,
 ): void {
-  if (moduleLoading !== null) {
-    const chunks = manifestEntry.chunks;
-    for (let i = 1; i < chunks.length; i += 2) {
-      preinitScriptForSSR(
-        moduleLoading.prefix + chunks[i],
-        nonce,
-        moduleLoading.crossOrigin,
-      );
-    }
-  }
-
   if (manifestEntry.cssFiles) {
     const cssFiles = manifestEntry.cssFiles;
     for (let i = 0; i < cssFiles.length; i++) {
