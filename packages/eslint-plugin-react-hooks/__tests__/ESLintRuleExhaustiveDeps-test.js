@@ -8010,6 +8010,20 @@ const testsTypescript = {
       `,
     },
     {
+      // Regression test for facebook/react#27335: typeof with nested
+      // property access (TSQualifiedName) must not require the root
+      // identifier as a dependency.
+      code: normalizeIndent`
+        function MyComponent() {
+          const [foo, setFoo] = React.useState<{bar: number}>({bar: 42});
+          React.useEffect(() => {
+            const square = (x: typeof foo.bar) => x * x;
+            setFoo(previous => ({...previous, bar: square(previous.bar)}));
+          }, []);
+        }
+      `,
+    },
+    {
       code: normalizeIndent`
         function MyComponent() {
           const [state, setState] = React.useState<number>(0);
