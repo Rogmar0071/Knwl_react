@@ -7,12 +7,23 @@
  * @flow
  */
 
-import {preinitScriptForSSR} from 'react-client/src/ReactFlightClientConfig';
+import type {ImportManifestEntry} from '../shared/ReactFlightImportMetadata';
+
+import {
+  dispatchHint,
+  preinitScriptForSSR,
+} from 'react-client/src/ReactFlightClientConfig';
 
 export type ModuleLoading = null | {
   prefix: string,
   crossOrigin?: 'use-credentials' | '',
 };
+
+export type OnClientReference = (manifestEntry: ImportManifestEntry) => void;
+
+function withPrefix(moduleLoading: ModuleLoading, file: string): string {
+  return moduleLoading !== null ? moduleLoading.prefix + file : file;
+}
 
 export function prepareDestinationWithChunks(
   moduleLoading: ModuleLoading,
@@ -27,6 +38,29 @@ export function prepareDestinationWithChunks(
         nonce,
         moduleLoading.crossOrigin,
       );
+    }
+  }
+}
+
+export function preinitClientReferenceFiles(
+  moduleLoading: ModuleLoading,
+  manifestEntry: ImportManifestEntry,
+): void {
+  if (moduleLoading !== null) {
+    const chunks = manifestEntry.chunks;
+    for (let i = 1; i < chunks.length; i += 2) {
+      preinitScriptForSSR(
+        moduleLoading.prefix + chunks[i],
+        undefined,
+        moduleLoading.crossOrigin,
+      );
+    }
+  }
+
+  if (manifestEntry.cssFiles) {
+    const cssFiles = manifestEntry.cssFiles;
+    for (let i = 0; i < cssFiles.length; i++) {
+      dispatchHint('S', withPrefix(moduleLoading, cssFiles[i]));
     }
   }
 }

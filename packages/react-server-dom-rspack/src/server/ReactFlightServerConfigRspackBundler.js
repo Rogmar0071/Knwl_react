@@ -19,10 +19,6 @@ import type {
 } from '../ReactFlightRspackReferences';
 import type {ServerManifest} from 'react-client/src/forks/ReactFlightClientConfig.dom-edge-rspack';
 import type {ModuleLoading} from 'react-client/src/ReactFlightClientConfig';
-import {
-  dispatchHint,
-  preinitScriptForSSR,
-} from 'react-client/src/ReactFlightClientConfig';
 
 export type {ClientReference, ServerReference};
 
@@ -110,38 +106,6 @@ export function resolveClientReferenceMetadata<T>(
   }
 }
 
-function withPrefix(moduleLoading: ModuleLoading, file: string): string {
-  return moduleLoading.prefix + file;
-}
-
-function getJsFiles(
-  moduleLoading: ModuleLoading,
-  chunks: Array<string>,
-): Array<string> {
-  const files: Array<string> = [];
-  for (let i = 1; i < chunks.length; i += 2) {
-    files.push(withPrefix(moduleLoading, chunks[i]));
-  }
-  return files;
-}
-
-function preinitClientReferenceFiles(
-  moduleLoading: ModuleLoading,
-  manifestEntry: ImportManifestEntry,
-): void {
-  const js = getJsFiles(moduleLoading, manifestEntry.chunks);
-  for (let i = 0; i < js.length; i++) {
-    preinitScriptForSSR(js[i], undefined, moduleLoading.crossOrigin || '');
-  }
-
-  if (manifestEntry.cssFiles) {
-    const cssFiles = manifestEntry.cssFiles;
-    for (let i = 0; i < cssFiles.length; i++) {
-      dispatchHint('S', withPrefix(moduleLoading, cssFiles[i]));
-    }
-  }
-}
-
 export function wrapClientManifestProxy(
   clientManifest: ClientManifest,
   moduleLoading: ModuleLoading,
@@ -154,7 +118,6 @@ export function wrapClientManifestProxy(
       }
       const manifestEntry: void | ImportManifestEntry = (target: any)[prop];
       if (manifestEntry) {
-        preinitClientReferenceFiles(moduleLoading, manifestEntry);
         if (onClientReference) {
           onClientReference(manifestEntry);
         }

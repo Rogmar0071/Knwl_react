@@ -42,6 +42,10 @@ export type ServerConsumerModuleMap = null | {
   },
 };
 
+export type ClientManifest = {
+  [id: string]: ImportManifestEntry,
+};
+
 export type ServerManifest = {
   [id: string]: ImportManifestEntry,
 };

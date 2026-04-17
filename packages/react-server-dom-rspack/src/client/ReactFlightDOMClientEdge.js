@@ -19,9 +19,13 @@ import type {ReactServerValue} from 'react-client/src/ReactFlightReplyClient';
 
 import type {
   ServerConsumerModuleMap,
+  ClientManifest,
   ModuleLoading,
+  OnClientReference,
   ServerManifest,
 } from 'react-client/src/ReactFlightClientConfig';
+
+import {preinitClientReferenceFiles} from 'react-client/src/ReactFlightClientConfig';
 
 import {
   createResponse,
@@ -74,15 +78,47 @@ export type Options = {
   environmentName?: string,
   startTime?: number,
   endTime?: number,
+  onClientReference?: OnClientReference,
   // For the Edge client we only support a single-direction debug channel.
   debugChannel?: {readable?: ReadableStream, ...},
 };
 
 declare const __rspack_rsc_manifest__: {
+  clientManifest: ClientManifest,
   serverConsumerModuleMap: ServerConsumerModuleMap,
   moduleLoading: ModuleLoading,
   serverManifest: ServerManifest,
 };
+
+function wrapServerConsumerModuleMap(
+  serverConsumerModuleMap: ServerConsumerModuleMap,
+  clientManifest: ClientManifest,
+  moduleLoading: ModuleLoading,
+  onClientReference?: OnClientReference,
+): ServerConsumerModuleMap {
+  if (serverConsumerModuleMap === null) {
+    return serverConsumerModuleMap;
+  }
+
+  return (new Proxy(serverConsumerModuleMap, {
+    get(target, clientModuleId) {
+      const moduleExports = target[clientModuleId];
+      if (moduleExports) {
+        for (const resource in clientManifest) {
+          const manifestEntry = clientManifest[resource];
+          if (manifestEntry.id === clientModuleId) {
+            preinitClientReferenceFiles(moduleLoading, manifestEntry);
+            if (onClientReference) {
+              onClientReference(manifestEntry);
+            }
+            break;
+          }
+        }
+      }
+      return moduleExports;
+    },
+  }));
+}
 
 function createResponseFromOptions(options: Options) {
   const debugChannel: void | DebugChannel =
@@ -94,7 +130,12 @@ function createResponseFromOptions(options: Options) {
       : undefined;
 
   return createResponse(
-    __rspack_rsc_manifest__.serverConsumerModuleMap,
+    wrapServerConsumerModuleMap(
+      __rspack_rsc_manifest__.serverConsumerModuleMap,
+      __rspack_rsc_manifest__.clientManifest,
+      __rspack_rsc_manifest__.moduleLoading,
+      options.onClientReference,
+    ),
     __rspack_rsc_manifest__.serverManifest,
     __rspack_rsc_manifest__.moduleLoading,
     noServerCall,
