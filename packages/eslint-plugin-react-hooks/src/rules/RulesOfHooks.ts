@@ -52,10 +52,12 @@ function isHook(node: Node): boolean {
 
 /**
  * Checks if the node is a React component name. React component names must
- * always start with an uppercase letter.
+ * always start with an uppercase letter. A single leading underscore is
+ * permitted as a private-naming convention (e.g. `_InternalComponent`), so
+ * long as it is followed by an uppercase letter.
  */
 function isComponentName(node: Node): boolean {
-  return node.type === 'Identifier' && /^[A-Z]/.test(node.name);
+  return node.type === 'Identifier' && /^_?[A-Z]/.test(node.name);
 }
 
 function isReactFunction(node: Node, functionName: string): boolean {
