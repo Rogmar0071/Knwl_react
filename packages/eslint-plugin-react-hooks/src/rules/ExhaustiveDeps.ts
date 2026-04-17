@@ -548,9 +548,17 @@ const rule = {
             });
           }
 
+          // Skip references that appear inside a TypeScript type position.
+          // Walk up through TSQualifiedName chains so that nested accesses
+          // like `typeof foo.bar.baz` or `Foo.Bar.Baz` are also skipped, not
+          // just the direct `typeof foo` / `Foo` cases (fixes #27335).
+          let typeAncestor = dependencyNode.parent;
+          while (typeAncestor?.type === 'TSQualifiedName') {
+            typeAncestor = typeAncestor.parent;
+          }
           if (
-            dependencyNode.parent?.type === 'TSTypeQuery' ||
-            dependencyNode.parent?.type === 'TSTypeReference'
+            typeAncestor?.type === 'TSTypeQuery' ||
+            typeAncestor?.type === 'TSTypeReference'
           ) {
             continue;
           }
